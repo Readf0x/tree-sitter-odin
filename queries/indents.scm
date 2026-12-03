@@ -8,6 +8,9 @@
   (tuple_type)
   (call_expression)
   (switch_case)
+  (asm_group)
+  (asm_bindings)
+  (asm_body)
 ] @indent.begin
 
 ; hello(
@@ -24,6 +27,8 @@
 (union_declaration "}" @indent.branch @indent.end)
 (struct_declaration "}" @indent.branch @indent.end)
 (struct "}" @indent.branch @indent.end)
+(asm_group "}" @indent.branch @indent.end)
+(asm_body "}" @indent.branch @indent.end)
 
 [
   (comment)

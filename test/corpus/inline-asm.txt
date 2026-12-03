@@ -1,0 +1,592 @@
+======================
+Asm template with tie
+======================
+
+add_one :: asm(x: u64) -> (r: u64) [
+	x -> r,
+]{
+	inc r
+}
+
+---
+
+(source_file
+  (asm_template_declaration
+    (identifier)
+    (asm_template
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (identifier))))
+      (type
+        (tuple_type
+          (named_type
+            (identifier)
+            (type
+              (identifier)))))
+      (asm_bindings
+        (asm_binding
+          (identifier)
+          (identifier)))
+      (asm_body
+        (asm_statement
+          (asm_instruction
+            (identifier)
+            (asm_operand
+              (identifier))))))))
+
+======================
+Asm template bindings
+======================
+
+divmod_u64 :: asm(n: u64, d: u64) -> (quo, rem: u64) [
+	n -> quo = %rax,
+	rem      = %rdx,
+	#clobber %flags,
+] {
+	xor %rdx, %rdx
+	div d
+}
+
+mfence :: asm() [ #volatile, #clobber memory ] { mfence }
+
+count_less :: asm(x: []i64, n: i64, thr: i64) -> (count: i64) [
+	acc:   i64,
+	pred:  i64,
+	predb: u8 = pred,
+	#clobber %flags,
+	#clobber memory,
+] {
+	xor acc, acc
+	setl predb
+}
+
+tzcnt :: asm(x: u64) -> (count: u64, was_zero: bool) [
+	was_zero = %flags.z,
+] {
+	tzcnt count, x
+}
+
+---
+
+(source_file
+  (asm_template_declaration
+    (identifier)
+    (asm_template
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (identifier)))
+        (parameter
+          (identifier)
+          (type
+            (identifier))))
+      (type
+        (tuple_type
+          (named_type
+            (identifier)
+            (identifier)
+            (type
+              (identifier)))))
+      (asm_bindings
+        (asm_binding
+          (identifier)
+          (identifier)
+          (asm_register
+            (identifier)))
+        (asm_binding
+          (identifier)
+          (asm_register
+            (identifier)))
+        (asm_binding
+          (tag)
+          (asm_register
+            (identifier))))
+      (asm_body
+        (asm_statement
+          (asm_instruction
+            (identifier)
+            (asm_operand
+              (asm_register
+                (identifier)))
+            (asm_operand
+              (asm_register
+                (identifier)))))
+        (asm_statement
+          (asm_instruction
+            (identifier)
+            (asm_operand
+              (identifier)))))))
+  (asm_template_declaration
+    (identifier)
+    (asm_template
+      (parameters)
+      (asm_bindings
+        (asm_binding
+          (tag))
+        (asm_binding
+          (tag)
+          (identifier)))
+      (asm_body
+        (asm_statement
+          (asm_instruction
+            (identifier))))))
+  (asm_template_declaration
+    (identifier)
+    (asm_template
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (array_type
+              (type
+                (identifier)))))
+        (parameter
+          (identifier)
+          (type
+            (identifier)))
+        (parameter
+          (identifier)
+          (type
+            (identifier))))
+      (type
+        (tuple_type
+          (named_type
+            (identifier)
+            (type
+              (identifier)))))
+      (asm_bindings
+        (asm_binding
+          (identifier)
+          (type
+            (identifier)))
+        (asm_binding
+          (identifier)
+          (type
+            (identifier)))
+        (asm_binding
+          (identifier)
+          (type
+            (identifier))
+          (identifier))
+        (asm_binding
+          (tag)
+          (asm_register
+            (identifier)))
+        (asm_binding
+          (tag)
+          (identifier)))
+      (asm_body
+        (asm_statement
+          (asm_instruction
+            (identifier)
+            (asm_operand
+              (identifier))
+            (asm_operand
+              (identifier))))
+        (asm_statement
+          (asm_instruction
+            (identifier)
+            (asm_operand
+              (identifier)))))))
+  (asm_template_declaration
+    (identifier)
+    (asm_template
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (identifier))))
+      (type
+        (tuple_type
+          (named_type
+            (identifier)
+            (type
+              (identifier)))
+          (named_type
+            (identifier)
+            (type
+              (identifier)))))
+      (asm_bindings
+        (asm_binding
+          (identifier)
+          (asm_register
+            (identifier)
+            (identifier))))
+      (asm_body
+        (asm_statement
+          (asm_instruction
+            (identifier)
+            (asm_operand
+              (identifier))
+            (asm_operand
+              (identifier))))))))
+
+=========================
+Asm body labels & memory
+=========================
+
+crc32_buf :: asm(init: u32, p: [^]u8, len: i64) -> (crc: u32) [
+	init -> crc,
+	i: i64,
+	#clobber %flags,
+] {
+	xor i, i
+	cmp i, len
+	jge .done
+.loop:
+	crc32 crc, [p + i]:u8
+	add   i, 1
+	cmp   i, len
+	jl    .loop
+.done:
+}
+
+atomic_fetch_add :: asm(p: ^i64, delta: i64) -> (old: i64) [
+	delta -> old,
+] {
+	lock
+	xadd [p], old
+}
+
+shift_addr :: asm(a: [^]i64, n: i64) -> (r: i64) [
+	r: i64,
+] {
+	movups r, [a + n<<2 + 16]
+}
+
+---
+
+(source_file
+  (asm_template_declaration
+    (identifier)
+    (asm_template
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (identifier)))
+        (parameter
+          (identifier)
+          (type
+            (array_type
+              (type
+                (identifier)))))
+        (parameter
+          (identifier)
+          (type
+            (identifier))))
+      (type
+        (tuple_type
+          (named_type
+            (identifier)
+            (type
+              (identifier)))))
+      (asm_bindings
+        (asm_binding
+          (identifier)
+          (identifier))
+        (asm_binding
+          (identifier)
+          (type
+            (identifier)))
+        (asm_binding
+          (tag)
+          (asm_register
+            (identifier))))
+      (asm_body
+        (asm_statement
+          (asm_instruction
+            (identifier)
+            (asm_operand
+              (identifier))
+            (asm_operand
+              (identifier))))
+        (asm_statement
+          (asm_instruction
+            (identifier)
+            (asm_operand
+              (identifier))
+            (asm_operand
+              (identifier))))
+        (asm_statement
+          (asm_instruction
+            (identifier)
+            (asm_operand
+              (asm_label_ref
+                (identifier)))))
+        (asm_statement
+          (asm_label
+            (identifier)))
+        (asm_statement
+          (asm_instruction
+            (identifier)
+            (asm_operand
+              (identifier))
+            (asm_operand
+              (asm_memory
+                (asm_address
+                  (identifier)
+                  (identifier))
+                (type
+                  (identifier))))))
+        (asm_statement
+          (asm_instruction
+            (identifier)
+            (asm_operand
+              (identifier))
+            (asm_operand
+              (number))))
+        (asm_statement
+          (asm_instruction
+            (identifier)
+            (asm_operand
+              (identifier))
+            (asm_operand
+              (identifier))))
+        (asm_statement
+          (asm_instruction
+            (identifier)
+            (asm_operand
+              (asm_label_ref
+                (identifier)))))
+        (asm_statement
+          (asm_label
+            (identifier))))))
+  (asm_template_declaration
+    (identifier)
+    (asm_template
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (pointer_type
+              (type
+                (identifier)))))
+        (parameter
+          (identifier)
+          (type
+            (identifier))))
+      (type
+        (tuple_type
+          (named_type
+            (identifier)
+            (type
+              (identifier)))))
+      (asm_bindings
+        (asm_binding
+          (identifier)
+          (identifier)))
+      (asm_body
+        (asm_statement
+          (asm_prefix
+            (asm_instruction
+              (identifier)
+              (asm_operand
+                (asm_memory
+                  (asm_address
+                    (identifier))))
+              (asm_operand
+                (identifier))))))))
+  (asm_template_declaration
+    (identifier)
+    (asm_template
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (array_type
+              (type
+                (identifier)))))
+        (parameter
+          (identifier)
+          (type
+            (identifier))))
+      (type
+        (tuple_type
+          (named_type
+            (identifier)
+            (type
+              (identifier)))))
+      (asm_bindings
+        (asm_binding
+          (identifier)
+          (type
+            (identifier))))
+      (asm_body
+        (asm_statement
+          (asm_instruction
+            (identifier)
+            (asm_operand
+              (identifier))
+            (asm_operand
+              (asm_memory
+                (asm_address
+                  (identifier)
+                  (identifier)
+                  (number)
+                  (number))))))))))
+
+=================
+Asm group
+=================
+
+store_u32 :: asm(p: ^u32, v: u32) {
+	mov [p], v
+}
+store_u64 :: asm(p: ^u64, v: u64) {
+	mov [p], v
+}
+
+store :: asm{
+	store_u32,
+	store_u64,
+}
+
+---
+
+(source_file
+  (asm_template_declaration
+    (identifier)
+    (asm_template
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (pointer_type
+              (type
+                (identifier)))))
+        (parameter
+          (identifier)
+          (type
+            (identifier))))
+      (asm_body
+        (asm_statement
+          (asm_instruction
+            (identifier)
+            (asm_operand
+              (asm_memory
+                (asm_address
+                  (identifier))))
+            (asm_operand
+              (identifier)))))))
+  (asm_template_declaration
+    (identifier)
+    (asm_template
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (pointer_type
+              (type
+                (identifier)))))
+        (parameter
+          (identifier)
+          (type
+            (identifier))))
+      (asm_body
+        (asm_statement
+          (asm_instruction
+            (identifier)
+            (asm_operand
+              (asm_memory
+                (asm_address
+                  (identifier))))
+            (asm_operand
+              (identifier)))))))
+  (asm_template_declaration
+    (identifier)
+    (asm_template
+      (asm_group
+        (identifier)
+        (identifier)))))
+
+===================
+Inline asm call
+===================
+
+main :: proc() {
+	asm(p: ^u64, v: u64) {
+		mov [p], v
+	}(&x[i], 123)
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (call_expression
+          (asm_template
+            (parameters
+              (parameter
+                (identifier)
+                (type
+                  (pointer_type
+                    (type
+                      (identifier)))))
+              (parameter
+                (identifier)
+                (type
+                  (identifier))))
+            (asm_body
+              (asm_statement
+                (asm_instruction
+                  (identifier)
+                  (asm_operand
+                    (asm_memory
+                      (asm_address
+                        (identifier))))
+                  (asm_operand
+                    (identifier))))))
+          (unary_expression
+            (index_expression
+              (identifier)
+              (identifier)))
+          (number))))))
+
+======================
+Asm body directives
+======================
+
+align_demo :: asm() {
+	#align 16
+	#nop 8
+	#skip 4
+	#byte 0x90, 144
+	rdtsc
+}
+
+---
+
+(source_file
+  (asm_template_declaration
+    (identifier)
+    (asm_template
+      (parameters)
+      (asm_body
+        (asm_statement
+          (asm_directive
+            (tag)
+            (number)))
+        (asm_statement
+          (asm_directive
+            (tag)
+            (number)))
+        (asm_statement
+          (asm_directive
+            (tag)
+            (number)))
+        (asm_statement
+          (asm_directive
+            (tag)
+            (number)
+            (number)))
+        (asm_statement
+          (asm_instruction
+            (identifier)))))))

@@ -18,6 +18,8 @@
 
 (procedure_declaration (identifier) @definition.function)
 
+(asm_template_declaration (identifier) @definition.function)
+
 (struct_declaration (identifier) @definition.type "::")
 
 (enum_declaration (identifier) @definition.enum "::")
@@ -39,3 +41,5 @@
 (field (identifier) @definition.field ":")
 
 (label_statement (identifier) @definition ":")
+
+(asm_label (identifier) @definition ":")

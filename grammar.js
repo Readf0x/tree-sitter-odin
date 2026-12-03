@@ -86,6 +86,7 @@ module.exports = grammar({
       $.import_declaration,
       $.procedure_declaration,
       $.overloaded_procedure_declaration,
+      $.asm_template_declaration,
       $.struct_declaration,
       $.enum_declaration,
       $.union_declaration,
@@ -168,6 +169,124 @@ module.exports = grammar({
       )),
       '}',
     ),
+
+    asm_template_declaration: $ => seq(
+      optional($.attributes),
+      $.expression,
+      '::',
+      optional($.tag),
+      $.asm_template,
+    ),
+
+    // name :: asm(params) -> (results) [bindings] { body }
+    // store :: asm{ store_u32, store_u64, }
+    asm_template: $ => seq(
+      'asm',
+      choice(
+        $.asm_group,
+        seq(
+          $.parameters,
+          optional(seq(
+            '->',
+            optional($.tag),
+            choice($.type, $.named_type),
+            optional($.tag),
+          )),
+          optional($.asm_bindings),
+          $.asm_body,
+        ),
+      ),
+    ),
+
+    asm_group: $ => seq(
+      '{',
+      optional(seq(
+        commaSep1($.identifier),
+        optional(','),
+      )),
+      '}',
+    ),
+
+    // ties, pins, scratch registers, width-views, clobbers and effects
+    asm_bindings: $ => seq(
+      '[',
+      optional(seq(
+        commaSep1($.asm_binding),
+        optional(','),
+      )),
+      ']',
+    ),
+
+    asm_binding: $ => choice(
+      // tie: in -> out [= %reg]
+      seq($.identifier, '->', $.identifier, optional(seq('=', $.asm_register))),
+      // pin: name = %reg
+      seq($.identifier, '=', $.asm_register),
+      // scratch: name: T [= %reg] ; width-view: view: T = src
+      seq($.identifier, ':', $.type, optional(seq('=', choice($.asm_register, $.identifier)))),
+      // clobber: #clobber %reg | #clobber memory ; effects: #volatile, #align_stack
+      seq($.tag, optional(choice($.asm_register, $.identifier))),
+    ),
+
+    asm_body: $ => seq(
+      '{',
+      sep($.asm_statement, $._separator),
+      '}',
+    ),
+
+    asm_statement: $ => choice(
+      $.asm_label,
+      $.asm_prefix,
+      $.asm_directive,
+      $.asm_instruction,
+    ),
+
+    // .loop: (defines a label, local to the template)
+    asm_label: $ => seq('.', $.identifier, ':'),
+
+    // lock / rep / repne, on their own line, immediately followed by an instruction
+    asm_prefix: $ => seq(
+      choice('lock', 'rep', 'repne'),
+      $._separator,
+      $.asm_instruction,
+    ),
+
+    // #byte N[, N] | #skip N | #nop N | #align N
+    asm_directive: $ => seq($.tag, commaSep1($.number)),
+
+    asm_instruction: $ => seq(
+      field('mnemonic', $.identifier),
+      optional(commaSep1(field('operand', $.asm_operand))),
+    ),
+
+    asm_operand: $ => choice(
+      $.asm_register,
+      $.asm_memory,
+      $.asm_label_ref,
+      $.number,
+      $.identifier,
+    ),
+
+    // %rax, %xmm0, %flags.z
+    asm_register: $ => seq('%', $.identifier, optional(seq('.', $.identifier))),
+
+    // [base + index*scale + disp]:T
+    asm_memory: $ => seq(
+      '[',
+      $.asm_address,
+      ']',
+      optional(seq(':', $.type)),
+    ),
+
+    asm_address: $ => seq(
+      $._asm_address_operand,
+      repeat(seq(choice('+', '-', '*', '<<', '>>'), $._asm_address_operand)),
+    ),
+
+    _asm_address_operand: $ => choice($.asm_register, $.identifier, $.number),
+
+    // .done (references a label)
+    asm_label_ref: $ => seq('.', $.identifier),
 
     struct_declaration: $ => seq(
       optional($.attributes),
@@ -259,7 +378,8 @@ module.exports = grammar({
       ':',
       $.type,
       ':',
-      $.expression,
+      optional($.tag),
+      choice($._expression_no_tag, $.procedure),
     )),
 
     foreign_block: $ => seq(
@@ -346,6 +466,7 @@ module.exports = grammar({
     statement: $ => prec(1, choice(
       $.procedure_declaration,
       $.overloaded_procedure_declaration,
+      $.asm_template_declaration,
       $.struct_declaration,
       $.enum_declaration,
       $.union_declaration,
@@ -565,7 +686,7 @@ module.exports = grammar({
     ),
 
     unary_expression: $ => prec.right(PREC.UNARY, seq(
-      field('operator', choice('+', '-', '~', '!', '&')),
+      field('operator', choice('+', '-', '~', '!', '&', '**')),
       field('argument', $.expression),
     )),
 
@@ -624,7 +745,7 @@ module.exports = grammar({
     )),
 
     call_expression: $ => prec.left(PREC.CALL, seq(
-      field('function', choice(seq($.tag, $.identifier), $._expression_no_tag, $.tag)),
+      field('function', choice(seq($.tag, $.identifier), $._expression_no_tag, $.tag, $.asm_template)),
       '(',
       optional(seq(
         commaSep1(seq(
@@ -922,7 +1043,12 @@ module.exports = grammar({
       ));
     },
 
-    string: $ => choice($._string_literal, $._raw_string_literal),
+    string: $ => choice(
+      $._string_literal,
+      $._raw_string_literal,
+      $._multiline_string_literal,
+      $._multiline_raw_string_literal,
+    ),
 
     _string_literal: $ => seq(
       '"',
@@ -937,6 +1063,21 @@ module.exports = grammar({
       '`',
       repeat(alias($._raw_string_content, $.string_content)),
       '`',
+    ),
+
+    _multiline_string_literal: $ => seq(
+      '"""',
+      repeat(choice(
+        $.string_content,
+        $.escape_sequence,
+      )),
+      '"""',
+    ),
+
+    _multiline_raw_string_literal: $ => seq(
+      '```',
+      repeat(alias($._raw_string_content, $.string_content)),
+      '```',
     ),
 
     character: $ => seq(

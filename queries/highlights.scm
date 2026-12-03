@@ -28,10 +28,14 @@
   "bit_set"
   "matrix"
   "bit_field"
+  "lock"
+  "rep"
+  "repne"
 ] @keyword
 
 [
   "proc"
+  "asm"
 ] @keyword.function
 
 [
@@ -79,6 +83,10 @@
 
 (identifier) @variable
 
+; Registers
+
+(asm_register (identifier) @variable.builtin)
+
 ; Namespaces
 
 (package_declaration (identifier) @namespace)
@@ -110,6 +118,14 @@
 (overloaded_procedure_declaration (identifier) @function)
 
 (call_expression function: (identifier) @function.call)
+
+; Asm templates
+
+(asm_template_declaration (identifier) @function)
+
+(asm_group (identifier) @function)
+
+(asm_instruction mnemonic: (identifier) @function.call)
 
 ; Types
 
@@ -185,6 +201,10 @@
 ; Labels
 
 (label_statement (identifier) @label ":")
+
+(asm_label (identifier) @label)
+
+(asm_label_ref (identifier) @label)
 
 ; Literals
 
@@ -283,6 +303,8 @@
   "@"
   "$"
 ] @punctuation.special
+
+(asm_register "%" @punctuation.special)
 
 ; Comments
 
