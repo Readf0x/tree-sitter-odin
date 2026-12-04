@@ -155,6 +155,7 @@ module.exports = grammar({
       '"fast"',
       '"none"',
       '"system"',
+      '"naked"',
     ),
 
     overloaded_procedure_declaration: $ => seq(

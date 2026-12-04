@@ -623,6 +623,10 @@
         {
           "type": "STRING",
           "value": "\"system\""
+        },
+        {
+          "type": "STRING",
+          "value": "\"naked\""
         }
       ]
     },

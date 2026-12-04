@@ -3326,6 +3326,10 @@
     "named": false
   },
   {
+    "type": "\"naked\"",
+    "named": false
+  },
+  {
     "type": "\"none\"",
     "named": false
   },
