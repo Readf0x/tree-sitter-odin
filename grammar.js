@@ -746,7 +746,7 @@ module.exports = grammar({
     )),
 
     call_expression: $ => prec.left(PREC.CALL, seq(
-      field('function', choice(seq($.tag, $.identifier), $._expression_no_tag, $.tag, $.asm_template)),
+      field('function', choice(seq($.tag, $.identifier), $._expression_no_tag, $.tag, $.asm_template, $.procedure)),
       '(',
       optional(seq(
         commaSep1(seq(

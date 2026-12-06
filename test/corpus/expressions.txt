@@ -1,0 +1,41 @@
+======================
+Anonymous procedure call
+======================
+
+package example
+
+import "core:fmt"
+
+main :: proc() {
+	proc() {
+		foo := "bar"
+		fmt.println(foo)
+	}()
+}
+
+---
+
+(source_file
+  (package_declaration
+    (identifier))
+  (import_declaration
+    (string
+      (string_content)))
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (call_expression
+          function: (procedure
+            (parameters)
+            (block
+              (assignment_statement
+                (identifier)
+                (string
+                  (string_content)))
+              (member_expression
+                (identifier)
+                (call_expression
+                  function: (identifier)
+                  argument: (identifier))))))))))

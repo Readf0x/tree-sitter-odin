@@ -5721,6 +5721,10 @@
                 {
                   "type": "SYMBOL",
                   "name": "asm_template"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "procedure"
                 }
               ]
             }

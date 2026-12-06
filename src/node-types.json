@@ -1303,6 +1303,10 @@
             "named": true
           },
           {
+            "type": "procedure",
+            "named": true
+          },
+          {
             "type": "range_expression",
             "named": true
           },
