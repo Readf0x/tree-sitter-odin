@@ -225,8 +225,7 @@
   (nil)
 ] @constant.builtin
 
-((identifier) @variable.builtin
-  (#any-of? @variable.builtin "context" "self"))
+((identifier) @variable.builtin (#eq? @variable.builtin "context"))
 
 ; Operators
 
