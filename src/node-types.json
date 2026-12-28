@@ -1349,11 +1349,6 @@
     }
   },
   {
-    "type": "calling_convention",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "cast_expression",
     "named": true,
     "fields": {},
@@ -3310,50 +3305,6 @@
     "named": false
   },
   {
-    "type": "\"c\"",
-    "named": false
-  },
-  {
-    "type": "\"cdecl\"",
-    "named": false
-  },
-  {
-    "type": "\"contextless\"",
-    "named": false
-  },
-  {
-    "type": "\"fast\"",
-    "named": false
-  },
-  {
-    "type": "\"fastcall\"",
-    "named": false
-  },
-  {
-    "type": "\"naked\"",
-    "named": false
-  },
-  {
-    "type": "\"none\"",
-    "named": false
-  },
-  {
-    "type": "\"odin\"",
-    "named": false
-  },
-  {
-    "type": "\"std\"",
-    "named": false
-  },
-  {
-    "type": "\"stdcall\"",
-    "named": false
-  },
-  {
-    "type": "\"system\"",
-    "named": false
-  },
-  {
     "type": "#+",
     "named": false
   },
@@ -3585,6 +3536,10 @@
   {
     "type": "break",
     "named": false
+  },
+  {
+    "type": "calling_convention",
+    "named": true
   },
   {
     "type": "case",

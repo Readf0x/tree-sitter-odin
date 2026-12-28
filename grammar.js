@@ -144,19 +144,7 @@ module.exports = grammar({
 
     where_clause: $ => prec.right(seq('where', commaSep1(prec.right($.expression)))),
 
-    calling_convention: _ => choice(
-      '"odin"',
-      '"contextless"',
-      '"stdcall"',
-      '"std"',
-      '"cdecl"',
-      '"c"',
-      '"fastcall"',
-      '"fast"',
-      '"none"',
-      '"system"',
-      '"naked"',
-    ),
+    calling_convention: _ => token(/"[a-z]+"/),
 
     overloaded_procedure_declaration: $ => seq(
       optional($.attributes),

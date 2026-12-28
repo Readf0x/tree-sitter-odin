@@ -582,53 +582,11 @@
       }
     },
     "calling_convention": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "\"odin\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"contextless\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"stdcall\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"std\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"cdecl\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"c\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"fastcall\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"fast\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"none\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"system\""
-        },
-        {
-          "type": "STRING",
-          "value": "\"naked\""
-        }
-      ]
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "\"[a-z]+\""
+      }
     },
     "overloaded_procedure_declaration": {
       "type": "SEQ",
